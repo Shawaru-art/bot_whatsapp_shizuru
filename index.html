@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shizuru Bot</title>
+<style>
+:root{--bg:#090d16;--line:#1f2a44;--tx:#e5e7eb;--mut:#8b95a7;--ok:#10b981;--bad:#ef4444;--warn:#f59e0b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--tx);min-height:100vh;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+.wrap{width:100%;max-width:1280px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+h1{font-size:clamp(17px,2.4vw,26px);margin:0;line-height:1.25;overflow-wrap:anywhere}
+h2{margin:0;font-size:clamp(17px,2vw,20px)}
+p{margin:4px 0 0}
+.mut{color:var(--mut);font-size:13px}
+.grid{display:grid;gap:clamp(10px,1.6vw,16px);grid-template-columns:minmax(0,1fr)}
+.card{min-width:0;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,rgba(30,41,82,.55),rgba(17,24,39,.92))}
+.stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(14px,2vw,22px)}
+.stat .val{font-size:clamp(18px,2.2vw,26px);font-weight:700;margin-top:6px;overflow-wrap:anywhere}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none}
+.ico.bad{background:rgba(239,68,68,.18);color:#f87171}
+.ico.ok{background:rgba(16,185,129,.18);color:#34d399}
+.ico.warn{background:rgba(245,158,11,.18);color:#fbbf24}
+.ico.srv{background:rgba(20,184,166,.2);color:#2dd4bf}
+.term{overflow:hidden}
+.term-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03);font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.dots{display:flex;gap:8px}
+.dots i{width:13px;height:13px;border-radius:50%;display:block}
+.host{flex:1 1 120px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tstat{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);display:inline-block}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+.clear{background:transparent;border:1px solid rgba(148,163,184,.5);color:var(--tx);border-radius:8px;padding:6px 14px;font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;cursor:pointer}
+.term-body{padding:16px;background:rgba(2,6,23,.35);overflow:auto;height:clamp(260px,38vh,400px);font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.ln{white-space:pre-wrap;overflow-wrap:anywhere}
+.p{color:#22c55e;margin-right:10px}
+.ctrl{padding:clamp(14px,2vw,22px)}
+.pill{margin:16px 0 10px;padding:14px;border-radius:12px;text-align:center;font-weight:600;border:1px solid rgba(148,163,184,.35);background:rgba(148,163,184,.08);overflow-wrap:anywhere}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(2,6,23,.45);color:var(--tx);margin:0 0 12px;font-size:16px;text-align:center}
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.2vw,12px)}
+.btn{width:100%;min-width:0;height:46px;padding:0 6px;border:0;border-radius:12px;color:#fff;font-weight:700;font-size:clamp(13px,1.5vw,15px);cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.start{background:linear-gradient(180deg,#4ade80,#22c55e);color:#052e16}
+.stop{background:#4b5563}
+.del{background:linear-gradient(180deg,#fb923c,#ef4444)}
+@media (max-width:300px){.btns{grid-template-columns:1fr}}
+#qr img{width:100%;max-width:min(300px,100%);background:#fff;border-radius:12px;padding:8px;display:block;margin:14px auto 0}
+
+.login{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(9,13,22,.97)}
+.login[hidden]{display:none}
+.lbox{width:100%;max-width:380px;padding:22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,rgba(30,41,82,.55),rgba(17,24,39,.95))}
+.lbox input{text-align:left;margin:8px 0 14px}
+.lbox .btn{background:linear-gradient(180deg,#818cf8,#6366f1)}
+#lerr{color:#f87171;font-size:13px;min-height:18px;margin-top:10px}
+
+@media (min-width:640px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .term,.ctrl{grid-column:1/-1}
+}
+@media (min-width:1024px){
+  .grid{grid-template-columns:repeat(12,minmax(0,1fr));align-items:start}
+  .stat{grid-column:span 6}
+  .term{grid-column:span 8}
+  .ctrl{grid-column:span 4}
+}
+</style></head><body>
+
+<div class="login" id="login" hidden>
+  <div class="lbox">
+    <h2>Masuk ke Bot</h2>
+    <p class="mut">Isi alamat server bot (dari tunnel) dan password dashboard.</p>
+    <input id="lapi" placeholder="https://nama-kamu.ngrok-free.app" autocapitalize="off" autocomplete="off" spellcheck="false">
+    <input id="lpass" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn" onclick="doLogin()">Masuk</button>
+    <div id="lerr"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="top">
+    <h1>Wellcome To Bot Shizuru Tsukishiro</h1>
+    <button class="clear" id="out" hidden onclick="logout()">Keluar</button>
+  </div>
+  <div class="grid">
+
+    <div class="card stat">
+      <div>
+        <div class="mut">Status</div>
+        <div class="val" id="st">Tidak Terhubung</div>
+      </div>
+      <div class="ico bad" id="sico">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+    </div>
+
+    <div class="card stat">
+      <div>
+        <div class="mut">Server</div>
+        <div class="val" id="srv">-</div>
+      </div>
+      <div class="ico srv">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><line x1="7" y1="6.5" x2="7.01" y2="6.5"/><line x1="7" y1="17.5" x2="7.01" y2="17.5"/></svg>
+      </div>
+    </div>
+
+    <div class="card term">
+      <div class="term-head">
+        <div class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+        <span class="host">shizuru@bot</span>
+        <span class="tstat"><i class="dot bad" id="tdot"></i><span id="tst">Tidak Terhubung</span></span>
+        <button class="clear" onclick="clearLog()">clear</button>
+      </div>
+      <div class="term-body" id="log"></div>
+    </div>
+
+    <div class="card ctrl">
+      <h2>Kontrol Bot</h2>
+      <p class="mut">Sambungkan WhatsApp kamu</p>
+      <div class="pill" id="pill">Belum ada nomor · Dihentikan</div>
+      <input id="num" placeholder="628xxx (opsional, kosong = QR)" inputmode="numeric">
+      <div class="btns">
+        <button class="btn start" onclick="post('/api/start',{number:$('num').value.trim()||null})">Start</button>
+        <button class="btn stop" onclick="post('/api/stop')">Stop</button>
+        <button class="btn del" onclick="if(confirm('Hapus sesi WA?'))post('/api/logout')">Hapus Sesi</button>
+      </div>
+      <div id="qr"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const onPages = location.hostname.endsWith('github.io')
+document.write('<script src="' + (onPages ? 'https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js' : '/socket.io/socket.io.js') + '"><\/script>')
+</script>
+<script>
+const $ = id => document.getElementById(id)
+let API = onPages ? (localStorage.getItem('bot_api') || '') : ''
+let PASS = onPages ? (sessionStorage.getItem('bot_pass') || '') : ''
+let s = null
+
+const hdr = () => onPages ? { 'x-password': PASS, 'ngrok-skip-browser-warning': '1' } : {}
+const post = (u, b) => fetch(API + u, { method: 'POST', headers: { 'Content-Type': 'application/json', ...hdr() }, body: JSON.stringify(b || {}) })
+
+const logEl = $('log')
+const prompt$ = document.createElement('div')
+prompt$.className = 'prompt ln'
+prompt$.innerHTML = '<span class="p">$</span>'
+logEl.appendChild(prompt$)
+function addLine(t) {
+  const d = document.createElement('div'); d.className = 'ln'
+  const p = document.createElement('span'); p.className = 'p'; p.textContent = '$'
+  const x = document.createElement('span'); x.textContent = t
+  d.append(p, x)
+  logEl.insertBefore(d, prompt$)
+  logEl.scrollTop = logEl.scrollHeight
+}
+function clearLog() { logEl.querySelectorAll('.ln:not(.prompt)').forEach(e => e.remove()) }
+
+const small = { offline: 'Dihentikan', connecting: 'Menghubungkan', menunggu_qr: 'Menunggu Scan', connected: 'Terhubung' }
+function setStatus(d) {
+  const cls = d.status === 'connected' ? 'ok' : d.status === 'offline' ? 'bad' : 'warn'
+  const big = d.status === 'offline' ? 'Tidak Terhubung' : small[d.status] || d.status
+  $('st').textContent = big
+  $('tst').textContent = big
+  $('sico').className = 'ico ' + cls
+  $('tdot').className = 'dot ' + cls
+  $('pill').textContent = (d.phone ? '+' + d.phone : 'Belum ada nomor') + ' · ' + (small[d.status] || d.status)
+}
+
+function showLogin(msg) {
+  if (s) { s.close(); s = null }
+  $('lapi').value = localStorage.getItem('bot_api') || ''
+  $('lerr').textContent = msg || ''
+  $('login').hidden = false
+}
+function logout() { sessionStorage.removeItem('bot_pass'); location.reload() }
+
+async function doLogin() {
+  const a = $('lapi').value.trim().replace(/\/+$/, '')
+  const p = $('lpass').value
+  $('lerr').textContent = ''
+  if (!/^https:\/\//i.test(a)) { $('lerr').textContent = 'Alamat harus diawali https://'; return }
+  try {
+    const r = await fetch(a + '/api/info', { headers: { 'x-password': p, 'ngrok-skip-browser-warning': '1' } })
+    if (r.status === 401) { $('lerr').textContent = 'Password salah.'; return }
+    if (r.status === 429) { $('lerr').textContent = 'Terlalu banyak percobaan, coba lagi beberapa menit lagi.'; return }
+    if (!r.ok) throw new Error('HTTP ' + r.status)
+    API = a; PASS = p
+    localStorage.setItem('bot_api', a)
+    sessionStorage.setItem('bot_pass', p)
+    $('lpass').value = ''
+    $('login').hidden = true
+    connect((await r.json()).server)
+  } catch (e) {
+    $('lerr').textContent = 'Tidak bisa terhubung. Pastikan bot dan tunnel menyala, dan alamatnya benar.'
+  }
+}
+
+function connect(server) {
+  $('srv').textContent = server || '-'
+  $('out').hidden = !onPages
+  s = onPages ? io(API, { transports: ['websocket'], auth: { password: PASS } }) : io()
+  s.on('status', setStatus)
+  s.on('qr', u => { $('qr').innerHTML = u ? '<img src="' + u + '">' : '' })
+  s.on('pair', c => { $('qr').innerHTML = '<div class="val" style="text-align:center;letter-spacing:4px;margin-top:14px;font-size:24px;font-weight:700">' + c + '</div>' })
+  s.on('history', a => { clearLog(); a.forEach(addLine) })
+  s.on('log', addLine)
+  s.on('connect_error', e => {
+    if (onPages && e.message === 'unauthorized') { sessionStorage.removeItem('bot_pass'); showLogin('Password salah atau sudah berubah.') }
+  })
+}
+
+async function boot() {
+  if (onPages && (!API || !PASS)) return showLogin()
+  try {
+    const r = await fetch(API + '/api/info', { headers: hdr() })
+    if (onPages && r.status === 401) return showLogin('Password salah atau sudah berubah.')
+    if (onPages && r.status === 429) return showLogin('Terlalu banyak percobaan, coba lagi beberapa menit lagi.')
+    const d = r.ok ? await r.json() : {}
+    connect(d.server)
+  } catch (e) {
+    if (onPages) return showLogin('Tidak bisa terhubung. Pastikan bot dan tunnel menyala.')
+    connect()
+  }
+}
+boot()
+</script>
+</body></html>
